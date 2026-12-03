@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="sw">
 <head>
@@ -18,7 +19,7 @@ body{margin:0;background:var(--bg);color:#202633;font:15px system-ui,Arial}
 header{background:var(--navy);color:white;text-align:center;padding:22px}
 .brand{font-size:32px;font-weight:900}
 .brand span{color:var(--orange)}
-nav{display:flex;position:sticky;top:0;background:white;z-index:5;box-shadow:0 2px 6px #0001;overflow:auto}
+nav{display:flex;position:sticky;top:0;background:white;z-index:5;box-shadow:0 2px 6px #0001;overflow:visible}
 nav button{flex:1;min-width:90px;border:0;background:white;padding:14px 5px;font-weight:700}
 nav button.active{color:var(--orange);border-bottom:3px solid var(--orange)}
 main{max-width:850px;margin:auto;padding:12px}
@@ -69,10 +70,53 @@ font-weight:800;
 .auth-actions button:last-child{
 background:var(--orange);
 }
-#navLogoutBtn{
-color:var(--orange);
+
+/* MENYU YA MISTARI MITATU */
+.menu-wrap{
+position:relative;
+display:flex;
+align-items:center;
+}
+#navMenuBtn{
+display:none;
+flex:0 0 auto;
+min-width:52px;
+font-size:25px;
+padding:8px 14px;
+color:var(--navy);
+background:white;
+border:0;
+}
+.menu-dropdown{
+position:absolute;
+top:100%;
+right:0;
+width:220px;
+background:white;
+box-shadow:0 4px 12px #0002;
+border-radius:10px;
+padding:7px;
+z-index:20;
+}
+.menu-dropdown button{
+display:block;
+width:100%;
+min-width:0;
+text-align:left;
+padding:13px;
+border:0;
+border-radius:7px;
+background:white;
+color:var(--navy);
 font-weight:800;
 }
+.menu-dropdown button:hover{
+background:#f3f5f8;
+}
+.menu-dropdown button.logout-option{
+color:var(--orange);
+}
+
 @media(max-width:380px){
 .market-top h2{font-size:16px}
 .auth-actions button{padding:8px 9px;font-size:12px}
@@ -92,7 +136,16 @@ font-weight:800;
 <button id="navLoginBtn">LOGIN</button>
 <button id="navRegisterBtn">REGISTER</button>
 <button id="navSellBtn" data-tab="sell" style="display:none">UZA TIKETI</button>
-<button id="navLogoutBtn" style="display:none">LOGOUT</button>
+
+<div class="menu-wrap">
+<button id="navMenuBtn" aria-label="Fungua menyu">☰</button>
+
+<div id="accountMenu" class="menu-dropdown hidden">
+<button id="menuStatusBtn">STATUS</button>
+<button id="menuOrdersBtn">ODA NILIZOOMBA</button>
+<button id="navLogoutBtn" class="logout-option">LOGOUT</button>
+</div>
+</div>
 </nav>
 
 <main>
@@ -242,21 +295,28 @@ Tangazo litaanza kama rasimu na litaonekana sokoni baada ya Admin kulikagua na k
 </div>
 </section>
 
-<!-- DASHBOARD -->
+<!-- STATUS ZA TIKETI NILIZOUZA -->
 
-<section id="dashboard" class="panel hidden">
+<section id="status" class="panel hidden">
 
 <div class="card">
 
-<h2>Dashboard yangu</h2>
-
-<p id="whoami" class="muted">Ingia kwanza kuona taarifa zako.</p>
+<h2>STATUS</h2>
 
 <h3>Tiketi nilizouza</h3>
 
 <div id="myTickets" class="muted">Hakuna taarifa.</div>
 
-<h3>Oda nilizoweka</h3>
+</div>
+</section>
+
+<!-- ODA NILIZOOMBA -->
+
+<section id="orders" class="panel hidden">
+
+<div class="card">
+
+<h2>Oda nilizoomba</h2>
 
 <div id="myOrders" class="muted">Hakuna taarifa.</div>
 
@@ -291,7 +351,7 @@ Tangazo litaanza kama rasimu na litaonekana sokoni baada ya Admin kulikagua na k
 const SUPABASE_URL = 'https://zvqnofkxcwoqjxmsdxwx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_VJQI6jhl6tPqtbgKGlI_mA_f5VbkAIX';
 
-const APP_URL = '[https://tiketitena.github.io/TiketiTena-app/](https://tiketitena.github.io/TiketiTena-app/)';
+const APP_URL = 'https://tiketitena.github.io/TiketiTena-app/';
 
 const STATIONS = [
 'Dar es Salaam','Pugu','Soga','Ruvu','Ngerengere',
@@ -355,7 +415,7 @@ document.querySelectorAll('.panel').forEach(p=>
 p.classList.toggle('hidden',p.id!==id)
 );
 
-if(id==='dashboard')loadDashboard();
+if(id==='status'||id==='orders')loadDashboard();
 if(id==='admin')loadAdmin();
 
 }
@@ -363,6 +423,28 @@ if(id==='admin')loadAdmin();
 document.querySelectorAll('[data-tab]').forEach(b=>{
 b.onclick=()=>showTab(b.dataset.tab);
 });
+
+/* MENYU YA AKAUNTI */
+
+$('navMenuBtn').onclick=()=>{
+
+$('accountMenu').classList.toggle('hidden');
+
+};
+
+$('menuStatusBtn').onclick=()=>{
+
+$('accountMenu').classList.add('hidden');
+showTab('status');
+
+};
+
+$('menuOrdersBtn').onclick=()=>{
+
+$('accountMenu').classList.add('hidden');
+showTab('orders');
+
+};
 
 /* LOGIN NA REGISTER */
 
@@ -406,11 +488,9 @@ $('navLoginBtn').style.display=currentUser?'none':'block';
 $('navRegisterBtn').style.display=currentUser?'none':'block';
 
 $('navSellBtn').style.display=currentUser?'block':'none';
-$('navLogoutBtn').style.display=currentUser?'block':'none';
+$('navMenuBtn').style.display=currentUser?'block':'none';
 
-$('whoami').textContent=currentUser?
-'Umeingia kama '+currentUser.email+' · Nafasi: '+currentRole:
-'Ingia kwanza kuona taarifa zako.';
+$('whoami')?.textContent;
 
 }
 
@@ -921,6 +1001,8 @@ say('accountMsg','Umeingia kikamilifu.');
 /* LOGOUT */
 
 $('navLogoutBtn').onclick=async()=>{
+
+$('accountMenu').classList.add('hidden');
 
 if(db)await db.auth.signOut();
 
