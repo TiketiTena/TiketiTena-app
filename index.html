@@ -78,10 +78,18 @@ Mfumo wa majaribio. Tiketi hazihakikiwi moja kwa moja na TRC. Malipo/escrow haya
 <div class="card">
 <h2>Fungua akaunti mpya</h2>
 <input id="fullName" placeholder="Jina kamili">
+
 <input id="phone" placeholder="Namba ya simu">
+
 <input id="signupEmail" type="email" placeholder="Barua pepe">
+
 <input id="signupPassword" type="password" placeholder="Nenosiri (angalau herufi 8)">
+
+<input id="confirmPassword" type="password" placeholder="Rudia nenosiri">
+
 <button class="action" id="signupBtn">JISAJILI</button>
+
+<button class="action" id="forgotPasswordBtn">Forgot Password?</button>
 <p class="muted">Baada ya kujisajili, angalia barua pepe kuthibitisha akaunti ikiwa uthibitishaji umewashwa.</p>
 </div>
 </section>
@@ -241,13 +249,95 @@ loadAdmin();
 
 
 $('signupBtn').onclick=async()=>{
+
 if(!db)return say('accountMsg','Supabase haijaunganishwa.');
-let name=$('fullName').value.trim(),phone=$('phone').value.trim();
-let email=$('signupEmail').value.trim(),password=$('signupPassword').value;
-if(!name||!email||password.length<8)return say('accountMsg','Jaza jina, email na nenosiri lenye angalau herufi 8.');
-let {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
-if(error)return say('accountMsg','Usajili umeshindikana: '+error.message);
-say('accountMsg',data.session?'Akaunti imefunguliwa.':'Usajili umetumwa. Fungua email yako kuthibitisha akaunti.');
+
+let name=$('fullName').value.trim();
+let phone=$('phone').value.trim();
+let email=$('signupEmail').value.trim();
+let password=$('signupPassword').value;
+let confirmPassword=$('confirmPassword').value;
+
+if(!name||!phone||!email||!password||!confirmPassword)
+return say('accountMsg','Tafadhali jaza taarifa zote.');
+
+if(password.length<8)
+return say('accountMsg','Nenosiri lazima liwe na herufi 8 au zaidi.');
+
+if(password!==confirmPassword)
+return say('accountMsg','Nenosiri ulizoandika hazifanani.');
+
+let btn=$('signupBtn');
+btn.disabled=true;
+btn.textContent='Inasajili...';
+
+try{
+
+let {data,error}=await db.auth.signUp({
+email,
+password,
+options:{
+data:{
+full_name:name,
+phone:phone
+}
+}
+});
+
+if(error)throw error;
+
+if(data.user && data.user.identities && data.user.identities.length===0){
+alert('Akaunti hii inaonekana tayari imesajiliwa. Jaribu kuingia au kutumia Forgot Password.');
+return;
+}
+
+$('fullName').value='';
+$('phone').value='';
+$('signupEmail').value='';
+$('signupPassword').value='';
+$('confirmPassword').value='';
+
+alert('Usajili umefanikiwa! Tafadhali angalia email yako na ubofye link ya kuthibitisha akaunti.');
+
+say('accountMsg','Taarifa za usajili zimepokelewa. Thibitisha akaunti kupitia email yako.');
+
+}catch(error){
+
+say('accountMsg','Usajili umeshindikana: '+error.message);
+
+}finally{
+
+btn.disabled=false;
+btn.textContent='JISAJILI';
+
+}
+
+};
+
+
+// FORGOT PASSWORD
+
+$('forgotPasswordBtn').onclick=async()=>{
+
+if(!db)return say('accountMsg','Supabase haijaunganishwa.');
+
+let email=$('signupEmail').value.trim();
+
+if(!email){
+alert('Tafadhali andika email yako kwanza.');
+return;
+}
+
+let {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:'https://tiketitena.github.io/TiketiTena-app/'
+});
+
+if(error){
+alert('Imeshindikana kutuma link: '+error.message);
+}else{
+alert('Ombi limepokelewa. Angalia email yako kwa link ya kubadilisha nenosiri.');
+}
+
 };
 
 
