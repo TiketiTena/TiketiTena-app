@@ -241,51 +241,13 @@ loadAdmin();
 
 
 $('signupBtn').onclick=async()=>{
- const btn=$('signupBtn');
-
- if(!db){
-   alert('Supabase haijaunganishwa.');
-   return;
- }
-
- let name=$('fullName').value.trim();
- let phone=$('phone').value.trim();
- let email=$('signupEmail').value.trim();
- let password=$('signupPassword').value;
-
- if(!name||!email||password.length<8){
-   alert('Jaza jina, email na nenosiri lenye angalau herufi 8.');
-   return;
- }
-
- btn.disabled=true;
- btn.textContent='⏳ Inasajili...';
- say('accountMsg','Tafadhali subiri, tunafungua akaunti yako...');
-
- try{
-   const {data,error}=await db.auth.signUp({
-     email,
-     password,
-     options:{data:{full_name:name,phone}}
-   });
-
-   if(error) throw error;
-
-   if(data.session){
-     alert('Hongera! Akaunti yako imefunguliwa na unaweza kuingia.');
-     say('accountMsg','Usajili umefanikiwa.');
-   }else{
-     alert('USajili umefanikiwa! CHECK YOUR EMAIL. Tafadhali fungua email yako na ubofye kiungo cha uthibitisho wa akaunti.');
-     say('accountMsg','Angalia email yako kuthibitisha akaunti.');
-   }
-
- }catch(error){
-   alert('Usajili umeshindikana: '+error.message);
-   say('accountMsg','Usajili umeshindikana: '+error.message);
- }finally{
-   btn.disabled=false;
-   btn.textContent='JISAJILI';
- }
+if(!db)return say('accountMsg','Supabase haijaunganishwa.');
+let name=$('fullName').value.trim(),phone=$('phone').value.trim();
+let email=$('signupEmail').value.trim(),password=$('signupPassword').value;
+if(!name||!email||password.length<8)return say('accountMsg','Jaza jina, email na nenosiri lenye angalau herufi 8.');
+let {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+if(error)return say('accountMsg','Usajili umeshindikana: '+error.message);
+say('accountMsg',data.session?'Akaunti imefunguliwa.':'Usajili umetumwa. Fungua email yako kuthibitisha akaunti.');
 };
 
 
