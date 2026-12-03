@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="sw">
 <head>
@@ -90,7 +89,9 @@ font-weight:800;
 
 <nav>
 <button class="active" data-tab="market">NUNUA TIKETI</button>
-<button data-tab="sell">UZA TIKETI</button>
+<button id="navLoginBtn">LOGIN</button>
+<button id="navRegisterBtn">REGISTER</button>
+<button id="navSellBtn" data-tab="sell" style="display:none">UZA TIKETI</button>
 <button id="navLogoutBtn" style="display:none">LOGOUT</button>
 </nav>
 
@@ -109,11 +110,6 @@ Mfumo wa majaribio. Tiketi hazihakikiwi moja kwa moja na TRC. Malipo/escrow haya
 <div class="market-top">
 
 <h2>🎟️ Tiketi zilizopo sokoni</h2>
-
-<div id="guestActions" class="auth-actions">
-<button id="openLogin">LOGIN</button>
-<button id="openRegister">REGISTER</button>
-</div>
 
 </div>
 
@@ -295,7 +291,7 @@ Tangazo litaanza kama rasimu na litaonekana sokoni baada ya Admin kulikagua na k
 const SUPABASE_URL = 'https://zvqnofkxcwoqjxmsdxwx.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_VJQI6jhl6tPqtbgKGlI_mA_f5VbkAIX';
 
-const APP_URL = 'https://tiketitena.github.io/TiketiTena-app/';
+const APP_URL = '[https://tiketitena.github.io/TiketiTena-app/](https://tiketitena.github.io/TiketiTena-app/)';
 
 const STATIONS = [
 'Dar es Salaam','Pugu','Soga','Ruvu','Ngerengere',
@@ -370,7 +366,7 @@ b.onclick=()=>showTab(b.dataset.tab);
 
 /* LOGIN NA REGISTER */
 
-$('openLogin').onclick=()=>{
+$('navLoginBtn').onclick=()=>{
 
 $('loginCard').classList.remove('hidden');
 $('signupCard').classList.add('hidden');
@@ -380,7 +376,7 @@ showTab('account');
 
 };
 
-$('openRegister').onclick=()=>{
+$('navRegisterBtn').onclick=()=>{
 
 $('signupCard').classList.remove('hidden');
 $('loginCard').classList.add('hidden');
@@ -406,9 +402,11 @@ function updateAuthUI(){
 
 say('accountMsg',currentUser?'Umeingia: '+currentUser.email:'Hujaingia.');
 
-$('navLogoutBtn').style.display=currentUser?'block':'none';
+$('navLoginBtn').style.display=currentUser?'none':'block';
+$('navRegisterBtn').style.display=currentUser?'none':'block';
 
-$('guestActions').style.display=currentUser?'none':'flex';
+$('navSellBtn').style.display=currentUser?'block':'none';
+$('navLogoutBtn').style.display=currentUser?'block':'none';
 
 $('whoami').textContent=currentUser?
 'Umeingia kama '+currentUser.email+' · Nafasi: '+currentRole:
