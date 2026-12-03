@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#0A1F44">
 <meta name="description" content="TiketiTena — SGR Ticket Marketplace Tanzania">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icons/icon-192.png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>TiketiTena — SGR Ticket Marketplace</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -143,6 +143,8 @@ color:var(--orange);
 <div id="accountMenu" class="menu-dropdown hidden">
 <button id="menuStatusBtn">STATUS</button>
 <button id="menuOrdersBtn">ODA NILIZOOMBA</button>
+<button id="menuAdminBtn" style="display:none">ADMIN</button>
+<button id="menuChangePasswordBtn">CHANGE PASSWORD</button>
 <button id="navLogoutBtn" class="logout-option">LOGOUT</button>
 </div>
 </div>
@@ -161,9 +163,7 @@ Mfumo wa majaribio. Tiketi hazihakikiwi moja kwa moja na TRC. Malipo/escrow haya
 <div class="card">
 
 <div class="market-top">
-
 <h2>🎟️ Tiketi zilizopo sokoni</h2>
-
 </div>
 
 <div class="row">
@@ -244,6 +244,30 @@ Mfumo wa majaribio. Tiketi hazihakikiwi moja kwa moja na TRC. Malipo/escrow haya
 <button class="action" id="saveNewPasswordBtn">HIFADHI NENOSIRI JIPYA</button>
 
 <p id="resetMsg" class="msg muted"></p>
+
+</div>
+
+</section>
+
+<!-- CHANGE PASSWORD -->
+
+<section id="changePassword" class="panel hidden">
+
+<div class="card">
+
+<h2>Badilisha nenosiri</h2>
+
+<p class="muted">Thibitisha nenosiri lako la sasa kabla ya kuweka jipya.</p>
+
+<input id="currentPassword" type="password" placeholder="Nenosiri la sasa" autocomplete="current-password">
+
+<input id="changeNewPassword" type="password" placeholder="Nenosiri jipya (angalau herufi 8)" autocomplete="new-password">
+
+<input id="changeConfirmPassword" type="password" placeholder="Rudia nenosiri jipya" autocomplete="new-password">
+
+<button class="action" id="changePasswordBtn">BADILISHA NENOSIRI</button>
+
+<p id="changePasswordMsg" class="msg muted"></p>
 
 </div>
 
@@ -407,6 +431,20 @@ id='account';
 
 }
 
+if(id==='admin'&&(!currentUser||currentRole!=='admin')){
+
+alert('Huna ruhusa ya kufungua sehemu ya Admin.');
+id='market';
+
+}
+
+if(id==='changePassword'&&!currentUser){
+
+alert('Ingia kwanza kwenye akaunti yako.');
+id='account';
+
+}
+
 document.querySelectorAll('[data-tab]').forEach(b=>
 b.classList.toggle('active',b.dataset.tab===id)
 );
@@ -443,6 +481,21 @@ $('menuOrdersBtn').onclick=()=>{
 
 $('accountMenu').classList.add('hidden');
 showTab('orders');
+
+};
+
+$('menuAdminBtn').onclick=()=>{
+
+$('accountMenu').classList.add('hidden');
+showTab('admin');
+
+};
+
+$('menuChangePasswordBtn').onclick=()=>{
+
+$('accountMenu').classList.add('hidden');
+$('changePasswordMsg').textContent='';
+showTab('changePassword');
 
 };
 
@@ -489,6 +542,12 @@ $('navRegisterBtn').style.display=currentUser?'none':'block';
 
 $('navSellBtn').style.display=currentUser?'block':'none';
 $('navMenuBtn').style.display=currentUser?'block':'none';
+
+$('menuAdminBtn').style.display=
+(currentUser&&currentRole==='admin')?'block':'none';
+
+$('menuChangePasswordBtn').style.display=
+currentUser?'block':'none';
 
 $('whoami')?.textContent;
 
@@ -962,6 +1021,103 @@ say('resetMsg','Imeshindikana kubadilisha nenosiri: '+error.message);
 
 btn.disabled=false;
 btn.textContent='HIFADHI NENOSIRI JIPYA';
+
+}
+
+};
+
+/* CHANGE PASSWORD */
+
+$('changePasswordBtn').onclick=async()=>{
+
+if(!db||!currentUser){
+
+say('changePasswordMsg','Ingia kwanza kwenye akaunti yako.');
+
+return;
+
+}
+
+const currentPassword=$('currentPassword').value;
+const newPassword=$('changeNewPassword').value;
+const confirmPassword=$('changeConfirmPassword').value;
+
+if(!currentPassword||!newPassword||!confirmPassword){
+
+say('changePasswordMsg','Tafadhali jaza sehemu zote.');
+
+return;
+
+}
+
+if(newPassword.length<8){
+
+say('changePasswordMsg','Nenosiri jipya lazima liwe na herufi 8 au zaidi.');
+
+return;
+
+}
+
+if(newPassword!==confirmPassword){
+
+say('changePasswordMsg','Nenosiri jipya na uthibitisho wake havifanani.');
+
+return;
+
+}
+
+if(currentPassword===newPassword){
+
+say('changePasswordMsg','Nenosiri jipya lazima liwe tofauti na la sasa.');
+
+return;
+
+}
+
+const btn=$('changePasswordBtn');
+
+btn.disabled=true;
+btn.textContent='Inabadilisha...';
+
+try{
+
+const {error:verifyError}=await db.auth.signInWithPassword({
+
+email:currentUser.email,
+password:currentPassword
+
+});
+
+if(verifyError){
+
+throw new Error('Nenosiri la sasa si sahihi.');
+
+}
+
+const {error:updateError}=await db.auth.updateUser({
+
+password:newPassword
+
+});
+
+if(updateError)throw updateError;
+
+$('currentPassword').value='';
+$('changeNewPassword').value='';
+$('changeConfirmPassword').value='';
+
+say('changePasswordMsg','Nenosiri limebadilishwa kikamilifu.');
+
+alert('Nenosiri lako limebadilishwa kikamilifu.');
+
+}catch(error){
+
+say('changePasswordMsg','Imeshindikana kubadilisha nenosiri: '+error.message);
+
+}finally{
+
+btn.disabled=false;
+btn.textContent='BADILISHA NENOSIRI';
 
 }
 
